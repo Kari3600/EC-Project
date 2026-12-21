@@ -49,3 +49,7 @@ steps statistics, and `results/lab3_best.csv` records which start (node or seed)
 - Lab 7, large neighborhood search: [reports/lab7_report.pdf](reports/lab7_report.pdf)
 - Lab 8, global convexity tests: [reports/lab8_report.pdf](reports/lab8_report.pdf)
   (`python3 scripts/run_experiment.py --source tests/lab8_test.py`, then `python3 scripts/lab8/global_convexity.py`)
+- Lab 9, hybrid evolutionary algorithm: [reports/lab9_report.pdf](reports/lab9_report.pdf)
+  (`python3 scripts/run_experiment.py --source tests/lab9_test.py`, then
+  `python3 scripts/generate_tables.py --source tests/lab9_test.py` and
+  `python3 scripts/plot_best_solution.py --source results/lab9_results.json`)
