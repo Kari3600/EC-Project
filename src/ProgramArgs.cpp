@@ -1,9 +1,12 @@
 #include "ProgramArgs.h"
 
+#include <cctype>
 #include <stdexcept>
-#include <sstream>
 
 static std::string stripOfQuotes(std::string text) {
+    if (text.empty()) {
+        return text;
+    }
     int size = text.size();
     if (text.at(0) == text.at(size-1)) {
         if (text.at(0) == '"' || text.at(0) == '\'') {
@@ -11,6 +14,50 @@ static std::string stripOfQuotes(std::string text) {
         }
     }
     return text;
+}
+
+static std::vector<std::string> splitQuotedArgs(const std::string& text) {
+    std::vector<std::string> result;
+    std::string token;
+    char quote = '\0';
+
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        char ch = text[i];
+
+        if (ch == '\\' && i + 1 < text.size() &&
+            (text[i + 1] == '"' || text[i + 1] == '\'')) {
+            char escapedQuote = text[++i];
+            if (quote == '\0') {
+                quote = escapedQuote;
+            } else if (quote == escapedQuote) {
+                quote = '\0';
+            }
+            continue;
+        }
+
+        if (ch == '"' || ch == '\'') {
+            if (quote == '\0') {
+                quote = ch;
+            } else if (quote == ch) {
+                quote = '\0';
+            }
+            continue;
+        }
+
+        if (std::isspace(static_cast<unsigned char>(ch)) && quote == '\0') {
+            if (!token.empty()) {
+                result.push_back(token);
+                token.clear();
+            }
+        } else {
+            token += ch;
+        }
+    }
+
+    if (!token.empty()) {
+        result.push_back(token);
+    }
+    return result;
 }
 
 static std::string stripLeadingDashes(std::string str) {
@@ -57,6 +104,10 @@ const std::string ProgramArgs::getOrDefault(std::string name, std::string defaul
 void ProgramArgs::buildArgs(std::vector<std::string>& vector) {
     for (auto i = vector.begin(); i != vector.end(); i++) {
         std::string arg = *i;
+        if (arg.empty()) {
+            unnamedArgs.push_back(arg);
+            continue;
+        }
         if (arg[0] == '-') {
             std::string argName = stripLeadingDashes(arg);
             std::string argValue;
@@ -64,7 +115,7 @@ void ProgramArgs::buildArgs(std::vector<std::string>& vector) {
                 argValue = "true";
             } else {
                 std::string arg2 = *i;
-                if (arg2[0] == '-') {
+                if (arg2.empty() || arg2[0] == '-') {
                     argValue = "true";
                     i--;
                 } else {
@@ -81,12 +132,7 @@ void ProgramArgs::buildArgs(std::vector<std::string>& vector) {
 
 
 ProgramArgs::ProgramArgs(const std::string& str) {
-    std::vector<std::string> result;
-    std::istringstream iss(str);
-    std::string token;
-
-    while (iss >> token)
-        result.push_back(token);
+    std::vector<std::string> result = splitQuotedArgs(stripOfQuotes(str));
     
     buildArgs(result);
 }

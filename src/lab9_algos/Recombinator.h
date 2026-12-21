@@ -12,7 +12,8 @@ class Recombinator {
                                const std::vector<int>& parentA,
                                const std::vector<int>& parentB,
                                std::vector<int>& offspring,
-                               std::mt19937& rng) const;
+                               std::mt19937& rng) const = 0;
+        virtual ~Recombinator() = default;
 };
 
 #endif
