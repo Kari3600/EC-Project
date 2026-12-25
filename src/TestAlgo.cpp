@@ -28,6 +28,9 @@
 #include "./lab9_algos/HybridEvolutionarySolver.cpp"
 #include "./lab9_algos/CommonSubpathsRecombinator.cpp"
 #include "./lab9_algos/PreserveParentRecombinator.cpp"
+#include "./lab10_algos/claude1/OwnSolver.cpp"
+#include "./lab10_algos/my1/HybridEvolutionarySolverModified.cpp"
+
 
 #include <algorithm>
 #include <cctype>
@@ -197,7 +200,36 @@ Solver* createSolver(ProgramArgs& args) {
         Recombinator* recombinator = createRecombinator(recombinatorArgs);
         return new HybridEvolutionarySolver(populationSize, timeMs, localSearch,
                                             localSearchAfter, recombinator);
-    } else {
+    } else if (solverName == "ClaudeOwn") {
+        OwnParams p;
+        p.timeMs = asFloat(args.getOrDefault("timeMs", "2500"));
+        p.populationSize = asInt(args.getOrDefault("populationSize", "20"));
+        p.candidates = asInt(args.getOrDefault("candidates", "10"));
+        p.destroyMin = asFloat(args.getOrDefault("destroyMin", "0.2"));
+        p.destroyMax = asFloat(args.getOrDefault("destroyMax", "0.35"));
+        p.recombProb = asFloat(args.getOrDefault("recombProb", "0.3"));
+        p.alpha = asFloat(args.getOrDefault("alpha", "0.5"));
+        p.maxSegment = asInt(args.getOrDefault("maxSegment", "3"));
+        p.pertProb = asFloat(args.getOrDefault("pertProb", "1"));
+        p.strength = asInt(args.getOrDefault("strength", "3"));
+        p.localPert = asInt(args.getOrDefault("localPert", "0"));
+        return new OwnSolver(p);
+    }
+    else if (solverName == "HEAOwn") {
+        int populationSize = asInt(args.getOrDefault("populationSize", "20"));
+        double timeMs = asFloat(args.get("timeMs"));
+        ProgramArgs localSearchArgs(args.getOrDefault("localSearch", "ListOfMovesSolver"));
+        Solver* localSearch = createSolver(localSearchArgs);
+        std::string localSearchAfterText = toLower(args.getOrDefault("localSearchAfter", "true"));
+        bool localSearchAfter = localSearchAfterText != "false" &&
+                                localSearchAfterText != "0" &&
+                                localSearchAfterText != "no";
+        ProgramArgs recombinatorArgs = args.get("recombinator");
+        Recombinator* recombinator = createRecombinator(recombinatorArgs);
+        return new HybridEvolutionarySolverModified(populationSize, timeMs, localSearch,
+                                            localSearchAfter, recombinator);
+    }
+    else {
         throw std::invalid_argument("Solver '" + solverName + "' does not exist.");
     }
 }

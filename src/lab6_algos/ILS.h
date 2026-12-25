@@ -33,9 +33,11 @@ class ILS : public Solver {
         static Perturbation parsePerturbation(const std::string& text);
         static const char* perturbationName(Perturbation perturbation);
 
+        void randomMoves(std::vector<int>& solution, std::vector<bool>& selected, std::mt19937& rng);
+
+
     private:
         void perturb(const Problem& problem, std::vector<int>& solution, std::vector<bool>& selected, std::mt19937& rng);
-        void randomMoves(std::vector<int>& solution, std::vector<bool>& selected, std::mt19937& rng);
         void segment(std::vector<int>& solution, std::vector<bool>& selected, std::mt19937& rng);
         void doubleBridge(std::vector<int>& solution, std::mt19937& rng);
         void guided(const Problem& problem, std::vector<int>& solution, std::vector<bool>& selected, std::mt19937& rng);
